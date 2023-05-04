@@ -8,6 +8,7 @@ from PIL import ImageFont
 # This code is intended for calculating glue coverage of flex+glass dummy assembly
 # 2021 initial code - Silke Möbius (with input from Tobias Bisanz)
 # 2022 polishing, added green screen function - Yusong Tian
+# 2023 added README.md - Yusong Tian
 #------ ------ ------ ------
 
 def binarize(image_to_transform, threshold, show, imgName, corrOpt):
