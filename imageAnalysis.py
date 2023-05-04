@@ -147,26 +147,19 @@ def calcCoverage(glueMass,thickness):
 
 
 #------ ------ main() ------ ------
-#inputFolder='/Users/ytian/hardware/2023-2_siteQualification/flex0308_glass5'
 inputFolder='/Users/ytian/hardware/2023-2_siteQualification/flex0306_glass7'
-#inputFolder='/afs/cern.ch/user/t/tiany/hardware/2022_coverageInput'
 imgNames=[
-#"IMG_0671_1484.jpg"
-#"IMG_0764_cut_painted.jpg"
-#"IMG_1632_cut_painted_3.jpg"
-#"IMG_0764_cut_painted.jpg"
 "IMG_1122_cut_painted.jpg"
 #"IMG_1122_cut_painted_2.jpg"
 ]
-outputFolder='./output'
-#outputFolder='/afs/cern.ch/user/t/tiany/hardware/2022_coverageImages'
+outputFolder='./'
 #threshold=[110,160,5]
 threshold=[120,127,2]
-#thresholds=[[]]
+optGreen=""#"green"
+optCorr="correct black"
 
 for i in range(len(imgNames)):
-	analyseImage(imgNames[i],threshold,inputFolder,"","correct")
-	#analyseImage(imgNames[i],threshold,inputFolder,"green","correct black")
+	analyseImage(imgNames[i],threshold,inputFolder,optGreen,optCorr)
 
 '''
 glueMasses=[41.2,45.1,44.8,43.2]
