@@ -23,3 +23,14 @@ If you want to exclude any part of the image, similar to how the movie industry 
 
 ### theoretical coverage
 If you enter the glue thickness, the function calculates the theoretical coverage, assuming flat surfaces. So this is intended only for glass+glass, glass+steel samples.
+
+## example
+In the ```example``` folder there are a few pictures. Try to process ```IMG_1122.JPG```, and get ``IMG_1122_cut_painted.jpg124.jpg```.
+
+After cutting and adjusting the perspective, you should get something similar to ```IMG_1122_cut.JPG```. You can then run the code on it.
+
+If you're not satisfied by the resulting binary picture, you can also adjust the picture further using e.g. the "select by colour" tool and "Colours"->"Brightness-Contrast", and get something similar to ```IMG_1122_cut_painted.JPG```.
+
+The resulting coverage the code gives would be around 68%.
+
+The rest of the pictures are helpers if you want to try the green screen function.
