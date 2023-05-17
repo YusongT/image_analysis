@@ -25,7 +25,7 @@ If you want to exclude any part of the image, similar to how the movie industry 
 If you enter the glue thickness, the function calculates the theoretical coverage, assuming flat surfaces. So this is intended only for glass+glass, glass+steel samples.
 
 ## example
-In the ```example``` folder there are a few pictures. Try to process ```IMG_1122.JPG```, and get ``IMG_1122_cut_painted.jpg124.jpg```.
+In the ```example``` folder there are a few pictures. Try to process ```IMG_1122.JPG```, and get ```IMG_1122_cut_painted.jpg124.jpg```.
 
 After cutting and adjusting the perspective, you should get something similar to ```IMG_1122_cut.JPG```. You can then run the code on it.
 
