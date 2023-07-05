@@ -3,13 +3,29 @@ import numpy as np
 from PIL import Image
 from PIL import ImageDraw
 from PIL import ImageFont
+import argparse 
 
 #------ ------ ------ ------
 # This code is intended for calculating glue coverage of flex+glass dummy assembly
 # 2021 initial code - Silke Möbius (with input from Tobias Bisanz)
 # 2022 polishing, added green screen function - Yusong Tian
 # 2023 added README.md - Yusong Tian, Hua Ye
+# 2023 argparse stuff - Kenny Wraight
 #------ ------ ------ ------
+
+### standard inputs
+def GetArgs(descStr=None):
+    my_parser = argparse.ArgumentParser(description=descStr)
+    # Add the arguments
+    my_parser.add_argument('--inDir', '-i', type=str, help='input file')
+    my_parser.add_argument('--outDir','-o', type=str, help='output directory')
+    my_parser.add_argument('--files','-f', type=str, nargs='+', help='list of input files')
+    my_parser.add_argument('--thresholds','-t', type=str, nargs='+', help='list of thresholds')
+    my_parser.add_argument('--optGreen','-g', type=int, help='option for green region')
+    my_parser.add_argument('--optCor','-c', type=int, help='option for black correction')
+    
+    args = my_parser.parse_args()
+    return args
 
 def binarize(image_to_transform, threshold, show, imgName, corrOpt):
 	# now, lets convert that image to a single greyscale image using convert()
@@ -146,32 +162,77 @@ def calcCoverage(glueMass,thickness):
 	print (glueMass,"glue thickness, coverage:",glueThickness, coverage)
 
 
-#------ ------ main() ------ ------
-inputFolder='/Users/ytian/hardware/2023-2_siteQualification/flex0306_glass7'
-imgNames=[
-"IMG_1122_cut_painted.jpg"
-#"IMG_1122_cut_painted_2.jpg"
-]
-outputFolder='./'
-#threshold=[110,160,5]
-threshold=[120,127,2]
-optGreen=""#"green"
-optCorr="correct black"
+#######
+# main
+#######
+if __name__ == '__main__':
 
-for i in range(len(imgNames)):
-	analyseImage(imgNames[i],threshold,inputFolder,optGreen,optCorr)
+	args=GetArgs('image analysis')
 
-'''
-glueMasses=[41.2,45.1,44.8,43.2]
-thicknesses=[
-[38.,38.,37.,39.],
-[39.,38.,38.,38.],
-[34.,32.,32.,33.],
-[33.,30.,31.,33.]
-]
-for i in range(len(glueMasses)):
-	calcCoverage(glueMasses[i],thicknesses[i])
-'''
+	print("Read in arguments:\n",args)
 
+	print("Settings:\n",args)
+	inputFolder='/Users/ytian/hardware/2023-2_siteQualification/flex0306_glass7'
+	if args.inDir!=None:
+		inputFolder=args.inDir
+	print(f"\tinputFolder: {inputFolder}")
 
+	imgNames=[
+	"IMG_1122_cut_painted.jpg"
+	#"IMG_1122_cut_painted_2.jpg"
+	]
+	if args.files!=None:
+		imgNames=args.files
+	for t in range(0,len(imgNames),1):
+		try:
+			imgNames[t]=int(str(imgNames[t]).replace(',',''))
+		except:
+			print(f"issue with threshold: {imgNames[t]}")
+			exit
+	print(f"\timgNames: {imgNames}")
 
+	outputFolder='./'
+	if args.outDir!=None:
+			outputFolder=args.outDir
+	print(f"\toutputFolder: {outputFolder}")
+
+	#threshold=[110,160,5]
+	threshold=[120,127,2]
+	if args.thresholds!=None:
+			threshold=args.thresholds
+			# threshold=threshold.split(',')
+	# cast as ints if required
+	for t in range(0,len(threshold),1):
+		try:
+			threshold[t]=int(str(threshold[t]).replace(',',''))
+		except:
+			print(f"issue with threshold: {threshold[t]}")
+			exit
+	print(f"\tthreshold: {threshold}")
+
+	optGreen=""#"green"
+	if args.optGreen!=None:
+			optGreen=args.optGreen
+	print(f"\toptGreen: {optGreen}")
+
+	optCorr="correct black"
+	if args.optCor!=None:
+			optCorr=args.optCor
+	print(f"\toptCorr: {optCorr}")
+
+	exit
+
+	for i in range(len(imgNames)):
+		analyseImage(imgNames[i],threshold,inputFolder,optGreen,optCorr)
+
+	'''
+	glueMasses=[41.2,45.1,44.8,43.2]
+	thicknesses=[
+	[38.,38.,37.,39.],
+	[39.,38.,38.,38.],
+	[34.,32.,32.,33.],
+	[33.,30.,31.,33.]
+	]
+	for i in range(len(glueMasses)):
+		calcCoverage(glueMasses[i],thicknesses[i])
+	'''
