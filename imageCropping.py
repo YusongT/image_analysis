@@ -10,6 +10,22 @@ import argparse
 # https://stackoverflow.com/questions/22656698/perspective-correction-in-opencv-using-python
 #------ ------ ------ ------
 
+### standard inputs
+def GetArgs(descStr=None):
+    my_parser = argparse.ArgumentParser(description=descStr)
+    # Add the arguments
+    my_parser.add_argument('--file', '-f', type=str, help='input file')
+    my_parser.add_argument('--outDir','-o', type=str, help='output directory')
+    my_parser.add_argument('--tl','-tl', type=str, nargs='+', help='top left point')
+    my_parser.add_argument('--tr','-tr', type=str, nargs='+', help='top right point')
+    my_parser.add_argument('--bl','-bl', type=str, nargs='+', help='bottom left point')
+    my_parser.add_argument('--br','-br', type=str, nargs='+', help='bottom right point')
+    my_parser.add_argument('--testMode','-m', type=int, help='test mode option')
+    my_parser.add_argument('--squareWidth','-sq', type=int, help='image square width')
+    
+    args = my_parser.parse_args()
+    return args
+
 ### function
 def unwarp(img, src, dst, testing):
     h, w = img.shape[:2]
@@ -20,7 +36,7 @@ def unwarp(img, src, dst, testing):
 
     # testing modes
     if testing:
-        print("Test mode: view and edit")
+        print("Test mode: view comparison of original and projection")
         f, (ax1, ax2) = plt.subplots(1, 2, figsize=(20, 10))
         f.subplots_adjust(hspace=.2, wspace=.05)
         ax1.imshow(img)
@@ -32,7 +48,9 @@ def unwarp(img, src, dst, testing):
         ax1.set_title('Original Image', fontsize=30)
         ax2.imshow(cv2.flip(warped, 1))
         ax2.set_title('Unwarped Image', fontsize=30)
+        print("Close window to proceed.")
         plt.show()
+        return None, None
     else:
         print("Non-Test mode: returning image")
         return warped, M
@@ -43,29 +61,89 @@ def unwarp(img, src, dst, testing):
 #######
 if __name__ == '__main__':
 
-### get file
-im = cv2.imread(inputFile)
-# extract dimensions
-w, h = im.shape[0], im.shape[1]
-# We will first manually select the source points 
-# we will select the destination point which will map the source points in
-# original image to destination points in unwarped image
-src = np.float32([(100,     1), # TL
-                  (2150,  50), # TR
-                  (1,    1650), # BL
-                  (2250,  1700)]) # BR
-# map original to new points
-dst = np.float32([(0, 0), # TL
-                  (1500, 0), # TR
-                  (0, 1500), # BL
-                  (1500, 1500)]) # BR
-# do mapping
-unwarp(im, src, dst, True)
+    args=GetArgs('image cropping')
 
-# cv2.imshow("so", im)
-# cv2.waitKey(0)[![enter image description here][1]][1]
-# cv2.destroyAllWindows()
+    print("Read in arguments:\n",args)
 
+    print("Settings:\n",args)
+    inputFile='./someImage.jpg'
+    if args.file!=None:
+        inputFile=args.file
+    print(f"\inputFile: {inputFile}")
+	
+    outputFolder='./'
+    if args.outDir!=None:
+        outputFolder=args.outDir
+    print(f"\toutputFolder: {outputFolder}")
 
-warp, M = unwarp(im, src, dst, False)
-cv2.imwrite('name.jpg',warp)
+    testMode=True
+    if args.testMode!=None:
+        testMode=args.testMode
+    print(f"\ttestMode: {testMode}")
+
+    # top-left point
+    tl=[100,1]
+    if args.tl!=None:
+        tl=args.tl
+    # top-right point
+    tr=[2150,50]
+    if args.tr!=None:
+        tr=args.tr
+    # bottom-left point
+    bl=[1,1650]
+    if args.bl!=None:
+        bl=args.bl
+    # bottom-right point
+    br=[2250,1700]
+    if args.br!=None:
+        br=args.br
+			
+	# cast as ints if required
+    for k,v in {'tl':tl, 'tr':tr, 'bl':bl, 'br':br}.items():
+        for t in range(0,len(v),1):
+            try:
+                v[t]=int(str(v[t]).replace(',',''))
+            except:
+                print(f"issue with point {k}[{t}]: {v[t]}")
+                exit
+        print(f"\t{k}: {v}")
+
+    squareWidth=1500
+    if args.squareWidth!=None:
+        squareWidth=args.squareWidth
+        squareWidth=int(squareWidth)
+    print(f"\squareWidth: {squareWidth}")
+
+    ### get file
+    im = cv2.imread(inputFile)
+    # extract dimensions
+    w, h = im.shape[0], im.shape[1]
+    # We will first manually select the source points 
+    # we will select the destination point which will map the source points in
+    # original image to destination points in unwarped image
+    src = np.float32([(tl[0],tl[1]), # TL
+                      (tr[0],tr[1]), # TR
+                      (bl[0],bl[1]), # BL
+                      (br[0],br[1])]) # BR
+    # map original to new points
+    dst = np.float32([(0, 0), # TL
+                      (squareWidth, 0), # TR
+                      (0, squareWidth), # BL
+                      (squareWidth, squareWidth)]) # BR
+    # do mapping (testMode==True to check layout)
+    warp, M = unwarp(im, src, dst, testMode)
+
+    # if testMode show comparison
+    if testMode:
+        # cv2.imshow("so", im)
+        cv2.waitKey(0)#["comparison check"[1]][1]
+        cv2.destroyAllWindows()
+    ### output file (if not test)
+    else:
+        outFilePath=outputFolder
+        if outFilePath[-1]!="/":
+            outFilePath=outFilePath+"/"
+        outFilePath=outFilePath+inputFile.split('/')[-1].replace('.','_output.')
+        print(f"writing: {outFilePath}")
+        cv2.imwrite(outFilePath,warp)
+    
