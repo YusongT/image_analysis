@@ -220,8 +220,6 @@ if __name__ == '__main__':
 			optCorr=args.optCor
 	print(f"\toptCorr: {optCorr}")
 
-	exit
-
 	for i in range(len(imgNames)):
 		analyseImage(imgNames[i],threshold,inputFolder,optGreen,optCorr)
 
