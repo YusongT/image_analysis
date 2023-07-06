@@ -17,7 +17,7 @@ import argparse
 def GetArgs(descStr=None):
     my_parser = argparse.ArgumentParser(description=descStr)
     # Add the arguments
-    my_parser.add_argument('--inDir', '-i', type=str, help='input file')
+    my_parser.add_argument('--inDir', '-i', type=str, help='input directory')
     my_parser.add_argument('--outDir','-o', type=str, help='output directory')
     my_parser.add_argument('--files','-f', type=str, nargs='+', help='list of input files')
     my_parser.add_argument('--thresholds','-t', type=str, nargs='+', help='list of thresholds')
