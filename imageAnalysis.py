@@ -185,9 +185,9 @@ if __name__ == '__main__':
 		imgNames=args.files
 	for t in range(0,len(imgNames),1):
 		try:
-			imgNames[t]=int(str(imgNames[t]).replace(',',''))
+			imgNames[t]=str(imgNames[t]).replace(',','')
 		except:
-			print(f"issue with threshold: {imgNames[t]}")
+			print(f"issue with file name: {imgNames[t]}")
 			exit
 	print(f"\timgNames: {imgNames}")
 
