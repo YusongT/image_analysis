@@ -5,7 +5,7 @@ import numpy as np
 import argparse 
 
 #------ ------ ------ ------
-# This code helps crop and adjust images for perspective
+# This code helps crop and adjust images for perspective - an alternative to using Gimp
 # based on:
 # https://stackoverflow.com/questions/22656698/perspective-correction-in-opencv-using-python
 #------ ------ ------ ------
