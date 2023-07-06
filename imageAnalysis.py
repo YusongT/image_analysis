@@ -17,7 +17,7 @@ import argparse
 def GetArgs(descStr=None):
     my_parser = argparse.ArgumentParser(description=descStr)
     # Add the arguments
-    my_parser.add_argument('--inDir', '-i', type=str, help='input file')
+    my_parser.add_argument('--inDir', '-i', type=str, help='input directory')
     my_parser.add_argument('--outDir','-o', type=str, help='output directory')
     my_parser.add_argument('--files','-f', type=str, nargs='+', help='list of input files')
     my_parser.add_argument('--thresholds','-t', type=str, nargs='+', help='list of thresholds')
@@ -185,9 +185,9 @@ if __name__ == '__main__':
 		imgNames=args.files
 	for t in range(0,len(imgNames),1):
 		try:
-			imgNames[t]=int(str(imgNames[t]).replace(',',''))
+			imgNames[t]=str(imgNames[t]).replace(',','')
 		except:
-			print(f"issue with threshold: {imgNames[t]}")
+			print(f"issue with file name: {imgNames[t]}")
 			exit
 	print(f"\timgNames: {imgNames}")
 
@@ -219,7 +219,6 @@ if __name__ == '__main__':
 	if args.optCor!=None:
 			optCorr=args.optCor
 	print(f"\toptCorr: {optCorr}")
-
 
 	for i in range(len(imgNames)):
 		analyseImage(imgNames[i],threshold,inputFolder,optGreen,optCorr)
