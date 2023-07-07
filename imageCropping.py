@@ -46,6 +46,7 @@ def unwarp(img, src, dst, testing):
         ax1.set_ylim([h, 0])
         ax1.set_xlim([0, w])
         ax1.set_title('Original Image', fontsize=30)
+        ax1.grid()
         ax2.imshow(cv2.flip(warped, 1))
         ax2.set_title('Unwarped Image', fontsize=30)
         print("Close window to proceed.")
