@@ -21,30 +21,46 @@ def GetArgs(descStr=None):
     my_parser.add_argument('--bl','-bl', type=str, nargs='+', help='bottom left point')
     my_parser.add_argument('--br','-br', type=str, nargs='+', help='bottom right point')
     my_parser.add_argument('--testMode','-m', type=int, help='test mode option')
-    my_parser.add_argument('--squareWidth','-sq', type=int, help='image square width')
     
     args = my_parser.parse_args()
     return args
 
 ### function
-def unwarp(img, src, dst, testing):
-    h, w = img.shape[:2]
+def unwarp(img, src, testing):
+    ### original dimenstions for plotting
+    ho, wo = img.shape[:2]
+    ### new dimensions for cropping
+    maxX=int(max([s[0] for s in src]))
+    minX=int(min([s[0] for s in src]))
+    maxY=int(max([s[1] for s in src]))
+    minY=int(min([s[1] for s in src]))
+    print(f"Dimensions (x,y): {minX}:{maxX}, {minY}:{maxY}")
+    img_crop=img[minY:maxY, minX:maxX]
+
+    # cropped extents
+    wc=maxX-minX
+    hc=maxY-minY
+    print(f"Extents (w,h): {wc}, {hc}")
+    # transposed coordinates after cropping
+    srcC=np.float32([(s[0]-minX,s[1]-minY) for s in src])
+    dstC=np.float32([(0,0),(wc,0),(0,hc),(wc,hc)])
+
     # use cv2.getPerspectiveTransform() to get M, the transform matrix, and Minv, the inverse
-    M = cv2.getPerspectiveTransform(src, dst)
+    M = cv2.getPerspectiveTransform(srcC, dstC)
     # use cv2.warpPerspective() to warp your image to a top-down view
-    warped = cv2.warpPerspective(img, M, (w, h), flags=cv2.INTER_LINEAR)
+    warped = cv2.warpPerspective(img_crop, M, (wc, hc), flags=cv2.INTER_LINEAR)
 
     # testing modes
     if testing:
-        print("Test mode: view comparison of original and projection")
+        print("Test mode: view and edit")
         f, (ax1, ax2) = plt.subplots(1, 2, figsize=(20, 10))
         f.subplots_adjust(hspace=.2, wspace=.05)
         ax1.imshow(img)
         x = [src[0][0], src[2][0], src[3][0], src[1][0], src[0][0]]
         y = [src[0][1], src[2][1], src[3][1], src[1][1], src[0][1]]
         ax1.plot(x, y, color='red', alpha=0.4, linewidth=3, solid_capstyle='round', zorder=2)
-        ax1.set_ylim([h, 0])
-        ax1.set_xlim([0, w])
+        ax1.set_ylim([ho, 0])
+        ax1.set_xlim([0, wo])
         ax1.set_title('Original Image', fontsize=30)
         ax1.grid()
         ax2.imshow(cv2.flip(warped, 1))
@@ -109,12 +125,6 @@ if __name__ == '__main__':
                 exit
         print(f"\t{k}: {v}")
 
-    squareWidth=1500
-    if args.squareWidth!=None:
-        squareWidth=args.squareWidth
-        squareWidth=int(squareWidth)
-    print(f"\squareWidth: {squareWidth}")
-
     ### get file
     im = cv2.imread(inputFile)
     # extract dimensions
@@ -126,13 +136,8 @@ if __name__ == '__main__':
                       (tr[0],tr[1]), # TR
                       (bl[0],bl[1]), # BL
                       (br[0],br[1])]) # BR
-    # map original to new points
-    dst = np.float32([(0, 0), # TL
-                      (squareWidth, 0), # TR
-                      (0, squareWidth), # BL
-                      (squareWidth, squareWidth)]) # BR
     # do mapping (testMode==True to check layout)
-    warp, M = unwarp(im, src, dst, testMode)
+    warp, M = unwarp(im, src, testMode)
 
     # if testMode show comparison
     if testMode:
